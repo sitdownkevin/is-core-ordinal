@@ -1,4 +1,4 @@
-"""Refit the selected-development experiment and optionally prepare a numerical replication."""
+"""Refit the ordinal models and optionally export the evaluation archive."""
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -13,10 +13,10 @@ from ..data.partition import partition, subset
 from ..features.extraction import load_features
 from ..features.linguistic import clean
 from ..inference.scorer import TheoryScorer
-from ..training.selection import pilot_estimates, reserve
+from ..training.pilot import pilot_estimates, reserve
 from ..training.trainer import train
 from .metrics import agreement, levels
-from .replication import group_reference, reproduce
+from .archive import group_reference, reproduce
 
 
 def export_fold(folder, rows, data, fold, settings, weights, scorer):
@@ -31,24 +31,24 @@ def export_fold(folder, rows, data, fold, settings, weights, scorer):
         min_df=settings["min_document_frequency"],
     )
     positions = reserve(estimates, settings["reserve_fraction"])
-    selected = pool[positions]
+    indices = pool[positions]
     reserved = {r["key"] for r in rows if r["key"] not in scorer.trained}
-    if {rows[i]["key"] for i in selected} != reserved:
-        raise ValueError("Shuffled pilot estimates changed the selection")
+    if {rows[i]["key"] for i in indices} != reserved:
+        raise ValueError("Shuffling changed the evaluation group")
 
     destination = folder / "weights"
     destination.mkdir(parents=True)
     for filename in (*FILES, "manifest.json"):
         (destination / filename).write_bytes((weights / filename).read_bytes())
     np.savez_compressed(folder / "pilot.npz", **estimates)
-    counts = scorer.model["counter"].transform(clean(rows[i]["text"]) for i in selected)
+    counts = scorer.model["counter"].transform(clean(rows[i]["text"]) for i in indices)
     np.savez_compressed(
         folder / "inputs.npz",
         positions=positions,
         presence=counts.astype(bool).toarray(),
-        **subset(data, selected),
+        **subset(data, indices),
     )
-    return [rows[i] for i in selected]
+    return [rows[i] for i in indices]
 
 
 def export_archive(folder, output, fraction, groups, expected):
@@ -57,13 +57,13 @@ def export_archive(folder, output, fraction, groups, expected):
     write_json(folder / "protocol.json", dict(reserve_fraction=fraction))
     output.parent.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=output.parent) as work:
-        path = Path(work) / "replication.zip"
+        path = Path(work) / "evaluation.zip"
         with ZipFile(path, "w", compression=ZIP_DEFLATED) as archive:
             for item in sorted(folder.rglob("*")):
                 if item.is_file():
                     archive.write(item, item.relative_to(folder))
-        selected, total, scores = reproduce(path)
-        if (selected, total) != expected[:2]:
+        evaluated, total, scores = reproduce(path)
+        if (evaluated, total) != expected[:2]:
             raise ValueError("Export changed the evaluation population")
         for dim in DIMS:
             np.testing.assert_allclose(scores[dim], expected[2][dim], atol=1e-12, rtol=0)
@@ -80,7 +80,7 @@ def refit(source, features, config, export=None):
     pairs = []
     with TemporaryDirectory() as directory:
         root = Path(directory)
-        public = root / "replication"
+        public = root / "evaluation"
         for index, fold in enumerate(sorted(folds)):
             weights = root / f"fit{index}"
             train(rows, data, config, weights, candidate_fold=fold)

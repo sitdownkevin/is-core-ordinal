@@ -8,7 +8,7 @@ The criteria draw on Colquitt and Zapata-Phelan (2007), *Trends in Theory Buildi
 
 ## Evidence and representations
 
-The full-text encoder partitions long articles at paragraph boundaries where possible. The prompt and passage together fit within 8,192 tokens. The model pools the rating logits with weights proportional to the character count of each window. A second judgment uses excerpts selected by linguistic cues. Additional probes represent evidence for individual criteria and the stated basis of numbered predictions.
+The full-text encoder partitions long articles at paragraph boundaries where possible. The prompt and passage together fit within 8,192 tokens. The model pools the rating logits with weights proportional to the character count of each window. A second judgment uses excerpts identified by linguistic cues. Additional probes represent evidence for individual criteria and the stated basis of numbered predictions.
 
 The passage encoder identifies sections concerning prior theory, conceptual gaps, contributions and the reasoning that precedes predictions. It uses normalized final-token representations at layers 31, 47, 55 and 63 for TA. Both tasks use normalized mean-pooled representations at layers 31 and 47. Layer indices start at zero.
 
@@ -16,11 +16,11 @@ For TE, a four-bit language model encodes the paper's account of prior work. A n
 
 The lexical features encode word presence. TA retains terms appearing in at least 11% of the training documents. TE uses a 55% cutoff and weights each retained term by the square root of its prevalence. The pilot and the final models estimate their vocabularies separately.
 
-## Training sample selection
+## Pilot ranking
 
-The pilot fold provides labels for estimating provisional boundary regressions. For each candidate article and dimension, the selection criterion subtracts five times the mean of $p_j(1-p_j)$ from the squared standardized deviation of the summed estimates from the pilot mean. Here $p_j$ is the clipped estimate for boundary $j$. The ranking weights TE by 1 and TA by 0.5.
+The pilot fold provides labels for estimating provisional boundary regressions. For each candidate article and dimension, the ranking criterion subtracts five times the mean of $p_j(1-p_j)$ from the squared standardized deviation of the summed estimates from the pilot mean. Here $p_j$ is the clipped estimate for boundary $j$. The ranking weights TE by 1 and TA by 0.5.
 
-Training reserves the highest-ranked fraction of candidates and combines the remaining articles with the pilot fold. The final TA and TE models are fitted on this combined sample. The pilot regressions serve only to select training articles.
+Training reserves the highest-ranked fraction of candidates and combines the remaining articles with the pilot fold. The final TA and TE models are fitted on this combined sample.
 
 ## Ordinal estimation
 

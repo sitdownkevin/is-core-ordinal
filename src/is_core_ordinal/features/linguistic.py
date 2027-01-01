@@ -69,7 +69,7 @@ def analyze(text):
     stats.append(np.log1p(len(hypotheses)))
     result = {"stats": stats}
     for d in DIMS:
-        selected = {}
+        excerpts = {}
         for topic in GROUPS[d]:
 
             def strength(row, topic=topic, d=d):
@@ -81,10 +81,10 @@ def analyze(text):
 
             choices = sorted((r for r in rows if r[2][topic]), key=strength, reverse=True)
             for start, raw, _ in choices[:2]:
-                selected.setdefault(start, dict(start=start, text=raw, cues=[]))["cues"].append(
+                excerpts.setdefault(start, dict(start=start, text=raw, cues=[]))["cues"].append(
                     topic
                 )
-        result[d] = list(selected.values())
+        result[d] = list(excerpts.values())
     return result
 
 

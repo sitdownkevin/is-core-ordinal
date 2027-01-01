@@ -4,20 +4,18 @@
 
 IS-CORE estimates two dimensions of theoretical contribution in information systems research articles. Each article receives a rating for theory application (TA) and theory extension (TE) on a scale from 1.0 to 5.0 in half-point increments.
 
-[Replication data and three fitted models](https://github.com/sitdownkevin/is-core-ordinal/releases/tag/selected-v1) · [Methodology](docs/methodology.md) · [Model card](docs/model_card.md) · [Reproducibility](docs/reproducibility.md)
+[Evaluation data and models](https://github.com/sitdownkevin/is-core-ordinal/releases/tag/evaluation-v1) · [Methodology](docs/methodology.md) · [Model card](docs/model_card.md) · [Reproducibility](docs/reproducibility.md)
 
-## Reproduce the selective evaluation
+## Evaluate agreement with human ratings
 
 From the repository root, run the following commands with Python 3.10 or later.
 
 ```bash
 python -m pip install -e .
-python scripts/evaluate_selected.py
+python scripts/evaluate.py
 ```
 
-The script downloads and verifies the [replication archive](https://github.com/sitdownkevin/is-core-ordinal/releases/download/selected-v1/is-core-ordinal-selected-v1.zip) on first use. It recomputes the selection from cached pilot estimates, runs three fitted pairs of ordinal estimators on CPU and reports pooled quadratic weighted kappa (QWK) for TA and TE with coverage. The evaluation concerns a retrospectively selected subset of the development corpus. The selection rule and model specifications were chosen during development.
-
-The public archive supplies numerical inputs and grouped human rating counts. Researchers with access to the original texts and individual ratings can also refit the estimators. [Protocol and offline instructions](docs/reproducibility.md)
+The first run downloads and verifies the [evaluation archive](https://github.com/sitdownkevin/is-core-ordinal/releases/download/evaluation-v1/is-core-ordinal-evaluation-v1.zip). The script runs the fitted ordinal models on CPU and reports quadratic weighted kappa (QWK) for TA and TE. [Evaluation protocol and offline instructions](docs/reproducibility.md)
 
 ## Theoretical background
 
@@ -92,16 +90,16 @@ is-core-ordinal predict --input data/unseen.jsonl --features features/unseen \
     --weights checkpoints --output predictions.jsonl
 ```
 
-Select `--weights runs/weights` to use a locally fitted checkpoint. Each output contains a continuous estimate, a discrete rating and a distribution over the nine levels for each dimension. [Python and command-line interfaces](docs/inference.md)
+For a locally fitted checkpoint, pass `--weights runs/weights`. Each output contains a continuous estimate, a discrete rating and a distribution over the nine levels for each dimension. [Python and command-line interfaces](docs/inference.md)
 
 ## Evaluation
 
-### Refit the selective evaluation on labeled articles
+### Refit the models on labeled articles
 
-Supply three article-level folds in `inner` and the corresponding feature cache. Each round fits a pilot on two folds, ranks candidates in the third and refits the estimators on the pilot and acquired articles. The script reports a single pair of quadratic weighted kappa estimates for the pooled reserved articles, together with sample size and coverage. These estimates apply to the selected development subset.
+Supply three article-level folds in `inner` and the corresponding feature cache. The script refits the models in each round and computes pooled agreement.
 
 ```bash
-python scripts/evaluate_selected.py --input data/training.jsonl --features features/training
+python scripts/evaluate.py --input data/training.jsonl --features features/training
 ```
 
 ### Agreement on an independent corpus
@@ -115,7 +113,7 @@ The evaluation command pairs predictions and human ratings by article identifier
 
 ## Reproducibility
 
-The replication archive supports selection, inference and pooled agreement analysis. The repository also provides fictional examples and automated tests. [Reproduction procedure](docs/reproducibility.md)
+The repository provides evaluation data, fictional examples and automated tests. [Reproduction procedure](docs/reproducibility.md)
 
 ## Intended use and limitations
 

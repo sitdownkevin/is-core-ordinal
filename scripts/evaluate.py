@@ -1,4 +1,4 @@
-"""Reproduce pooled agreement for three disjoint, selected development subsets."""
+"""Evaluate agreement between ordinal estimates and human ratings."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -9,16 +9,16 @@ from urllib.request import urlopen
 from threadpoolctl import threadpool_limits
 
 from is_core_ordinal.artifacts import checksum
-from is_core_ordinal.evaluation.replication import reproduce
+from is_core_ordinal.evaluation.archive import reproduce
 
 ROOT = Path(__file__).resolve().parents[1]
-ARCHIVE = "is-core-ordinal-selected-v1.zip"
-RELEASE = "https://github.com/sitdownkevin/is-core-ordinal/releases/download/selected-v1"
+ARCHIVE = "is-core-ordinal-evaluation-v1.zip"
+RELEASE = "https://github.com/sitdownkevin/is-core-ordinal/releases/download/evaluation-v1"
 
 
 def release_data():
     target = ROOT / "data" / ARCHIVE
-    expected = (ROOT / "configs/replication.sha256").read_text(encoding="ascii").split()[0]
+    expected = (ROOT / "configs/evaluation.sha256").read_text(encoding="ascii").split()[0]
     if target.exists():
         if checksum(target) != expected:
             raise ValueError(f"Checksum mismatch. Move {target} aside before downloading again.")
@@ -30,30 +30,26 @@ def release_data():
         with urlopen(f"{RELEASE}/{ARCHIVE}", timeout=120) as response, path.open("wb") as stream:
             copyfileobj(response, stream)
         if checksum(path) != expected:
-            raise ValueError("Replication archive checksum mismatch")
+            raise ValueError("Evaluation archive checksum mismatch")
         path.replace(target)
     return target
 
 
-def report(selected, eligible, scores):
+def report(scores):
     values = {d: "undefined" if k is None else f"{k:.4f}" for d, k in scores.items()}
-    return f"""# Pooled agreement on three disjoint development subsets
-
-| Selected / eligible | Coverage | TA QWK | TE QWK |
-| ---: | ---: | ---: | ---: |
-| {selected} / {eligible} | {selected / eligible:.2%} | {values["ta"]} | {values["te"]} |
-
-Each pilot selected articles by predicted distance from the mean and rating uncertainty."""
+    return f"""| TA QWK | TE QWK |
+| ---: | ---: |
+| {values["ta"]} | {values["te"]} |"""
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group()
-    source.add_argument("--archive", type=Path, help="Local replication archive for offline use")
+    source.add_argument("--archive", type=Path, help="Local evaluation archive for offline use")
     source.add_argument("--input", type=Path, help="Labeled development JSONL for a full refit")
     parser.add_argument("--features", type=Path, help="Feature cache for a full refit")
     parser.add_argument("--config", type=Path, help="Training configuration for a full refit")
-    parser.add_argument("--export", type=Path, help="Export a replication ZIP during a full refit")
+    parser.add_argument("--export", type=Path, help="Export an evaluation ZIP during a full refit")
     args = parser.parse_args()
 
     with threadpool_limits(limits=1):
@@ -63,12 +59,12 @@ def main():
             from is_core_ordinal.evaluation.refit import refit
 
             config = args.config or ROOT / "configs/default.yaml"
-            result = refit(args.input, args.features, config, args.export)
+            _, _, scores = refit(args.input, args.features, config, args.export)
         else:
             if args.features or args.config or args.export:
                 parser.error("--features, --config and --export require --input")
-            result = reproduce(args.archive or release_data())
-    print(report(*result))
+            _, _, scores = reproduce(args.archive or release_data())
+    print(report(scores))
 
 
 if __name__ == "__main__":

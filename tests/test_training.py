@@ -5,7 +5,7 @@ import pytest
 
 from is_core_ordinal.artifacts import load_bundle
 from is_core_ordinal.models.ordinal import boundaries, level
-from is_core_ordinal.training.selection import select
+from is_core_ordinal.training.pilot import acquire
 
 
 def test_boundaries():
@@ -16,9 +16,9 @@ def test_boundaries():
 def test_training_membership(fitted):
     path = fitted / "weights"
     local = json.loads((path / "training.local.json").read_text())
-    selected = local["documents"]
-    assert len(selected) == 37
-    assert all(f"Study{i}" in selected for i in range(2, 45, 3))
+    training_keys = local["documents"]
+    assert len(training_keys) == 37
+    assert all(f"Study{i}" in training_keys for i in range(2, 45, 3))
     model = load_bundle(path)
     assert set(model) == {"te", "ta", "counter"}
     assert {p.name for p in path.glob("*.npz")} == {"scorer.npz"}
@@ -29,4 +29,4 @@ def test_training_membership(fitted):
 
 def test_candidate_labels_rejected():
     with pytest.raises(ValueError, match="unlabeled"):
-        select([], {}, [{"ta": 1}], {}, min_df=1, reserve_fraction=0.25)
+        acquire([], {}, [{"ta": 1}], {}, min_df=1, reserve_fraction=0.25)

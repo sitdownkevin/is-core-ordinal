@@ -15,7 +15,7 @@ hf download MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli \
     --local-dir backbones/DeBERTa-v3-base-mnli-fever-anli
 ```
 
-The paths in [backbones.yaml](../configs/backbones.yaml) resolve relative to the configuration file. To assign the encoders to separate hosts, select the corresponding `--stage` and combine the resulting files in one directory.
+The paths in [backbones.yaml](../configs/backbones.yaml) resolve relative to the configuration file. To assign the encoders to separate hosts, specify the corresponding `--stage` and combine the resulting files in one directory.
 
 ```bash
 is-core-ordinal extract --input data/unseen.jsonl --stage rubric --output features/unseen

@@ -1,4 +1,4 @@
-"""Select additional training articles from an unlabeled development pool."""
+"""Rank candidate articles using pilot boundary estimates."""
 
 import numpy as np
 
@@ -17,7 +17,7 @@ PILOT = {
 def pilot_estimates(initial, initial_data, rows, data, *, min_df):
     """Fit the pilot and retain its boundary estimates for unlabeled candidates."""
     if any({"te", "ta", "inner"} & row.keys() for row in rows):
-        raise ValueError("Selection expects unlabeled candidates")
+        raise ValueError("The pilot expects unlabeled candidates")
 
     counter, counts = kernel.word_counts(initial, min_df=min_df)
     names = [k for k in initial_data if any(k in weights for weights, _, _ in PILOT.values())]
@@ -61,7 +61,7 @@ def reserve(estimates, fraction):
     return np.sort(rank[:size])
 
 
-def select(initial, initial_data, rows, data, *, min_df, reserve_fraction):
+def acquire(initial, initial_data, rows, data, *, min_df, reserve_fraction):
     """Use pilot predictions only to determine membership of the training sample."""
     estimates = pilot_estimates(initial, initial_data, rows, data, min_df=min_df)
     return np.setdiff1d(np.arange(len(rows)), reserve(estimates, reserve_fraction))

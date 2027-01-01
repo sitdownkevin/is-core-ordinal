@@ -1,4 +1,4 @@
-"""Recompute selective agreement from frozen numerical inputs and grouped references."""
+"""Compute pooled agreement from frozen numerical inputs and grouped references."""
 
 import json
 from io import BytesIO
@@ -13,7 +13,7 @@ from sklearn.metrics import cohen_kappa_score
 from ..artifacts import FILES
 from ..data.dataset import DIMS
 from ..inference.scorer import TheoryScorer
-from ..training.selection import reserve
+from ..training.pilot import reserve
 from .metrics import levels
 
 
@@ -33,7 +33,7 @@ def grouped_kappa(predictions, groups):
     """Recover joint counts when each reference group has a single predicted grade."""
     members = [index for group in groups for index in group["members"]]
     if sorted(members) != list(range(len(predictions))):
-        raise ValueError("Reference groups must partition the selected articles")
+        raise ValueError("Reference groups must partition the evaluated articles")
 
     joint = np.zeros((9, 9), dtype=int)
     for group in groups:
@@ -62,14 +62,14 @@ def score_fold(archive, fold, fraction):
     prefix = f"fold{fold}/"
     with np.load(BytesIO(archive.read(prefix + "pilot.npz")), allow_pickle=False) as pilot:
         pool_size = len(pilot["ta"])
-        selected = reserve(pilot, fraction)
+        positions = reserve(pilot, fraction)
     with np.load(BytesIO(archive.read(prefix + "inputs.npz")), allow_pickle=False) as inputs:
-        if not np.array_equal(selected, inputs["positions"]):
-            raise ValueError("Recomputed selection differs from the archived feature rows")
+        if not np.array_equal(positions, inputs["positions"]):
+            raise ValueError("Recomputed positions differ from the archived feature rows")
         counts = csr_matrix(inputs["presence"], dtype=float)
         data = {k: inputs[k] for k in inputs.files if k not in ("positions", "presence")}
-    if counts.shape[0] != len(selected) or any(len(x) != len(selected) for x in data.values()):
-        raise ValueError("Feature rows differ from the selection size")
+    if counts.shape[0] != len(positions) or any(len(x) != len(positions) for x in data.values()):
+        raise ValueError("Feature rows differ from the number of evaluated articles")
     with TemporaryDirectory() as folder:
         for name in (*FILES, "manifest.json"):
             (Path(folder) / name).write_bytes(archive.read(prefix + "weights/" + name))

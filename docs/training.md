@@ -9,11 +9,11 @@ The [default configuration](../configs/default.yaml) specifies the pilot fold, r
 ## Estimation procedure
 
 1. Estimate the pilot models from the designated fold.
-2. Rank the remaining articles using the pilot predictions. Reserve the upper fraction of the pool according to the [sampling criterion](methodology.md#training-sample-selection).
+2. Rank the remaining articles using the pilot predictions. Reserve the upper fraction of the pool according to the [sampling criterion](methodology.md#pilot-ranking).
 3. Fit the final scoring models on the pilot and the remaining candidates. Refit the vocabulary, feature transformations and calibration parameters in this sample.
 4. Save the two ordinal estimators, their calibration parameters and the shared vocabulary.
 
-This procedure simulates selective acquisition of labels within a labeled development corpus. A tie across the cutoff requires a fraction with a distinct boundary. Evaluation on an independently defined corpus permits assessment on the intended article population.
+A tie across the cutoff requires a fraction with a distinct boundary. Evaluation on an independently defined corpus permits assessment on the intended article population.
 
 ## Commands
 
@@ -24,7 +24,7 @@ is-core-ordinal train --input data/training.jsonl \
     --output runs/weights
 ```
 
-Omitting `--features` runs extraction first. The `--backbones` option selects its configuration. Choose an empty output directory. The checkpoint contains numerical parameters, an ordered vocabulary and model metadata. A local training manifest records article identifiers and text digests for overlap detection. The export utility packages only the files required for distribution.
+Omitting `--features` runs extraction first. The `--backbones` option specifies the encoder configuration. Choose an empty output directory. The checkpoint contains numerical parameters, an ordered vocabulary and model metadata. A local training manifest records article identifiers and text digests for overlap detection. The export utility packages only the files required for distribution.
 
 ```bash
 python scripts/export_weights.py --weights runs/weights --output dist

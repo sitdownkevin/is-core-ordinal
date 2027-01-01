@@ -1,4 +1,4 @@
-"""Select passages used for representation learning."""
+"""Extract passages for contextual representations."""
 
 import re
 
@@ -131,7 +131,7 @@ def candidates(text, version):
 def passages(text, dim, budget=12000, *, version=1):
     """Return verbatim offsets. Each topic gets a turn before any is repeated."""
     if version not in (1, 2):
-        raise ValueError(f"Unknown section selection version {version}")
+        raise ValueError(f"Unknown passage extraction version {version}")
     groups = {}
     for start, size, scores in candidates(text, version):
         for name, weight in scores.items():
@@ -153,10 +153,10 @@ def passages(text, dim, budget=12000, *, version=1):
         raise ValueError(dim)
     for options in groups.values():
         options.sort(key=lambda r: (r[0], -r[1]))
-    selected = []
+    passage_rows = []
     remaining = budget
     while remaining > 100:
-        count = len(selected)
+        count = len(passage_rows)
         for name in priorities:
             options = groups.get(name)
             while options and remaining > 100:
@@ -164,14 +164,14 @@ def passages(text, dim, budget=12000, *, version=1):
                 size = min(size, remaining - 1)
                 if any(
                     start < s["start"] + len(s["text"]) and s["start"] < start + size
-                    for s in selected
+                    for s in passage_rows
                 ):
                     continue
-                selected.append(dict(start=start, text=text[start : start + size], topic=name))
+                passage_rows.append(dict(start=start, text=text[start : start + size], topic=name))
                 remaining -= size + 1
                 break
-        if count == len(selected):
+        if count == len(passage_rows):
             break
-    if not selected:
+    if not passage_rows:
         return [dict(start=0, text=text[:budget], topic="body")]
-    return sorted(selected, key=lambda s: s["start"])
+    return sorted(passage_rows, key=lambda s: s["start"])

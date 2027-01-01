@@ -3,7 +3,7 @@ import pytest
 
 from is_core_ordinal.data.dataset import save_records
 from is_core_ordinal.evaluation.metrics import agreement
-from is_core_ordinal.evaluation.replication import group_reference, grouped_kappa
+from is_core_ordinal.evaluation.archive import group_reference, grouped_kappa
 from is_core_ordinal.evaluation.report import evaluate
 
 

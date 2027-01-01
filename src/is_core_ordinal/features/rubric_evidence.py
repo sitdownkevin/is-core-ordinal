@@ -160,9 +160,9 @@ class RubricEncoder:
         for dim in DIMS:
             rubric = self.rubric[dim]
             focused = dict(rubric, instructions=rubric["instructions"] + " " + FOCUS[dim])
-            selected = text[:4200] + "\n" + excerpt(text, evidence, dim, 6200)
+            focused_text = text[:4200] + "\n" + excerpt(text, evidence, dim, 6200)
             full = rubric_scores(self.model, self.tok, text, rubric, self.codes[dim])
-            direct = rubric_scores(self.model, self.tok, selected, focused, self.codes[dim])
+            direct = rubric_scores(self.model, self.tok, focused_text, focused, self.codes[dim])
             findings = evaluate_probes(self.model, self.tok, evidence, dim)
             values = full + [p for item in findings for p in item["probs"]] + direct
             if dim == "ta":

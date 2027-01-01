@@ -67,7 +67,7 @@ def prompts(text, rubric):
 
 
 def encode(model, tok, text, rubric, codes):
-    """Weight each window by its share of the selected passage text."""
+    """Weight each window by its share of the passage text."""
     from torch.nn.functional import normalize
 
     result = {}

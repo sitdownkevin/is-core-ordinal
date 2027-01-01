@@ -1,4 +1,4 @@
-"""Select development articles and fit the two ordinal models."""
+"""Fit the two ordinal models on the training articles."""
 
 from pathlib import Path
 
@@ -11,7 +11,7 @@ from ..data.dataset import DIMS
 from ..data.partition import partition, subset
 from ..models import kernel_ridge as kernel
 from ..models import theory_application, theory_extension
-from .selection import select
+from .pilot import acquire
 
 
 def labels(rows):
@@ -34,7 +34,7 @@ def train(rows, data, config, output, *, candidate_fold=None):
     with threadpool_limits(limits=1):
         initial = [rows[i] for i in pilot]
         candidates = [{"key": rows[i]["key"], "text": rows[i]["text"]} for i in pool]
-        acquired = select(
+        acquired = acquire(
             initial,
             subset(data, pilot),
             candidates,
@@ -43,14 +43,14 @@ def train(rows, data, config, output, *, candidate_fold=None):
             reserve_fraction=config["reserve_fraction"],
         )
         indices = np.r_[pilot, pool[acquired]]
-        selected = [rows[i] for i in indices]
-        y = labels(selected)
+        training_rows = [rows[i] for i in indices]
+        y = labels(training_rows)
         features = subset(data, indices)
-        counter, counts = kernel.word_counts(selected, min_df=minimum)
+        counter, counts = kernel.word_counts(training_rows, min_df=minimum)
         model = dict(
             counter=counter,
             te=theory_extension.fit(features, counts, y["te"], config["te_alpha"]),
             ta=theory_application.fit(features, counts, y["ta"], config["ta_alpha"]),
         )
-    training = dict(settings=config, documents={r["key"]: r["sha256"] for r in selected})
+    training = dict(settings=config, documents={r["key"]: r["sha256"] for r in training_rows})
     save_bundle(output, model, training=training)

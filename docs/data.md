@@ -28,6 +28,6 @@ Evaluation labels are **rating points** from 1.0 to 5.0 in increments of 0.5. Th
 
 ## Data availability
 
-The [selective replication archive](https://github.com/sitdownkevin/is-core-ordinal/releases/tag/selected-v1) contains numerical inputs, fitted scoring parameters and grouped frequencies of human ratings. The three folds use independently shuffled candidate positions. The archive stores lexical features as word presence in the fitted vocabulary. Article identifiers, source texts and individual human annotations remain with the data custodians. Full refitting requires authorized access to the labeled corpus and fold assignments.
+The [evaluation archive](https://github.com/sitdownkevin/is-core-ordinal/releases/tag/evaluation-v1) contains numerical inputs, fitted scoring parameters and grouped frequencies of human ratings. The three folds use independently shuffled candidate positions. The archive stores lexical features as word presence in the fitted vocabulary. Article identifiers, source texts and individual human annotations remain with the data custodians. Full refitting requires authorized access to the labeled corpus and fold assignments.
 
 The fictional articles in `examples/` support a separate software demonstration. Store local data under the ignored `data/` directory. [Archive layout and protocol](reproducibility.md)
