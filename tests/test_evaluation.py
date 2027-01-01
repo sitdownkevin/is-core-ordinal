@@ -1,7 +1,9 @@
+import numpy as np
 import pytest
 
 from is_core_ordinal.data.dataset import save_records
 from is_core_ordinal.evaluation.metrics import agreement
+from is_core_ordinal.evaluation.replication import group_reference, grouped_kappa
 from is_core_ordinal.evaluation.report import evaluate
 
 
@@ -13,6 +15,22 @@ def test_agreement():
     assert agreement([1, 1], [1, 1], samples=5)["qwk"] is None
     with pytest.raises(ValueError):
         agreement([1.1], [2])
+
+
+def test_grouped_agreement_uses_recomputed_model_ratings():
+    truth = np.array([0, 3, 8, 2, 7, 4])
+    predictions = np.array([1, 5, 7, 1, 7, 5])
+    groups = group_reference(truth, predictions)
+    for grades in (predictions, 8 - predictions):
+        individual = agreement(1 + truth / 2, 1 + grades / 2, samples=5)
+        assert grouped_kappa(grades, groups) == pytest.approx(individual["qwk"])
+    with pytest.raises(ValueError, match="partition"):
+        grouped_kappa(predictions, groups[:-1])
+    predictions[0] += 1
+    with pytest.raises(ValueError, match="diverged"):
+        grouped_kappa(predictions, groups)
+    with pytest.raises(ValueError, match="disclose"):
+        group_reference(truth, truth)
 
 
 def test_reports(tmp_path):

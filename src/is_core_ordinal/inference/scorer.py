@@ -49,12 +49,17 @@ class TheoryScorer:
                 data = load_features(rows, folder)
         else:
             data = load_features(rows, features)
-        return self._score(rows, data)
-
-    def _score(self, rows, data):
         texts = [clean(row["text"]) for row in rows]
         counts = self.model["counter"].transform(texts)
-        results = [dict(key=row["key"], sha256=row["sha256"]) for row in rows]
+        scores = self.score_features(data, counts)
+        return [
+            dict(key=row["key"], sha256=row["sha256"], **score)
+            for row, score in zip(rows, scores, strict=True)
+        ]
+
+    def score_features(self, data, counts):
+        """Score aligned feature rows and lexical columns in checkpoint vocabulary order."""
+        results = [{} for _ in range(counts.shape[0])]
         for dim, estimator in (("te", theory_extension), ("ta", theory_application)):
             head = self.model[dim]
             values = estimator.predict(head, data, counts)

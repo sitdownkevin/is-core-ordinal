@@ -18,12 +18,18 @@ def labels(rows):
     return {d: np.asarray([r[d] for r in rows]) for d in DIMS}
 
 
-def train(rows, data, config, output):
+def train(rows, data, config, output, *, candidate_fold=None):
+    """Use the configured pilot or reserve one fold as the entire candidate pool."""
     config = yaml.safe_load(Path(config).read_text(encoding="utf-8"))
     for key in ("ta_alpha", "te_alpha"):
         if not np.isfinite(config[key]) or config[key] <= 0:
             raise ValueError("Ridge penalties must be positive")
-    pilot, pool = partition(rows, config["pilot_fold"])
+    if candidate_fold is None:
+        pilot, pool = partition(rows, config["pilot_fold"])
+    else:
+        pool, pilot = partition(rows, candidate_fold)
+        config.pop("pilot_fold", None)
+        config["candidate_fold"] = candidate_fold
     minimum = config["min_document_frequency"]
     with threadpool_limits(limits=1):
         initial = [rows[i] for i in pilot]

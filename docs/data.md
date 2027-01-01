@@ -28,4 +28,6 @@ Evaluation labels are **rating points** from 1.0 to 5.0 in increments of 0.5. Th
 
 ## Data availability
 
-The articles in `examples/` are fictional. Their features support a computational demonstration. Researchers conducting a replication provide their own authorized full texts, consensus ratings and partition assignments. Store local data under the ignored `data/` directory.
+The [selective replication archive](https://github.com/sitdownkevin/is-core-ordinal/releases/tag/selected-v1) contains numerical inputs, fitted scoring parameters and grouped frequencies of human ratings. The three folds use independently shuffled candidate positions. The archive stores lexical features as word presence in the fitted vocabulary. Article identifiers, source texts and individual human annotations remain with the data custodians. Full refitting requires authorized access to the labeled corpus and fold assignments.
+
+The fictional articles in `examples/` support a separate software demonstration. Store local data under the ignored `data/` directory. [Archive layout and protocol](reproducibility.md)

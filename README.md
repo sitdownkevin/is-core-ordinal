@@ -4,7 +4,20 @@
 
 IS-CORE estimates two dimensions of theoretical contribution in information systems research articles. Each article receives a rating for theory application (TA) and theory extension (TE) on a scale from 1.0 to 5.0 in half-point increments.
 
-[Model weights](https://github.com/sitdownkevin/is-core-ordinal/releases/tag/v2.0.0) · [Methodology](docs/methodology.md) · [Model card](docs/model_card.md) · [Reproducibility](docs/reproducibility.md)
+[Replication data and three fitted models](https://github.com/sitdownkevin/is-core-ordinal/releases/tag/selected-v1) · [Methodology](docs/methodology.md) · [Model card](docs/model_card.md) · [Reproducibility](docs/reproducibility.md)
+
+## Reproduce the selective evaluation
+
+From the repository root, run the following commands with Python 3.10 or later.
+
+```bash
+python -m pip install -e .
+python scripts/evaluate_selected.py
+```
+
+The script downloads and verifies the [replication archive](https://github.com/sitdownkevin/is-core-ordinal/releases/download/selected-v1/is-core-ordinal-selected-v1.zip) on first use. It recomputes the selection from cached pilot estimates, runs three fitted pairs of ordinal estimators on CPU and reports pooled quadratic weighted kappa (QWK) for TA and TE with coverage. The evaluation concerns a retrospectively selected subset of the development corpus. The selection rule and model specifications were chosen during development.
+
+The public archive supplies numerical inputs and grouped human rating counts. Researchers with access to the original texts and individual ratings can also refit the estimators. [Protocol and offline instructions](docs/reproducibility.md)
 
 ## Theoretical background
 
@@ -34,7 +47,7 @@ python -m pip install -e .
 
 ## Pretrained models and quick start
 
-Download the two ordinal models. The download script verifies the release archive and each parameter file.
+For scoring new articles, download the [standalone TA and TE checkpoint](https://github.com/sitdownkevin/is-core-ordinal/releases/tag/v2.0.0). The download script verifies the release archive and each parameter file.
 
 ```bash
 python scripts/download_weights.py --version v2.0.0
@@ -83,6 +96,16 @@ Select `--weights runs/weights` to use a locally fitted checkpoint. Each output 
 
 ## Evaluation
 
+### Refit the selective evaluation on labeled articles
+
+Supply three article-level folds in `inner` and the corresponding feature cache. Each round fits a pilot on two folds, ranks candidates in the third and refits the estimators on the pilot and acquired articles. The script reports a single pair of quadratic weighted kappa estimates for the pooled reserved articles, together with sample size and coverage. These estimates apply to the selected development subset.
+
+```bash
+python scripts/evaluate_selected.py --input data/training.jsonl --features features/training
+```
+
+### Agreement on an independent corpus
+
 ```bash
 is-core-ordinal evaluate --predictions predictions.jsonl \
     --reference data/reference.jsonl --output evaluation
@@ -92,7 +115,7 @@ The evaluation command pairs predictions and human ratings by article identifier
 
 ## Reproducibility
 
-The repository contains the scoring implementation, model specifications, fictional examples and automated tests. Researchers supply their own article texts, human annotations and evaluation partitions. [Reproduction procedure](docs/reproducibility.md)
+The replication archive supports selection, inference and pooled agreement analysis. The repository also provides fictional examples and automated tests. [Reproduction procedure](docs/reproducibility.md)
 
 ## Intended use and limitations
 
