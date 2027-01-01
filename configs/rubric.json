@@ -1,0 +1,32 @@
+{
+  "te": {
+    "type": "score",
+    "criteria": [
+      "1 Attempts to replicate previously demonstrated effects",
+      "1.5 between 1 and 2",
+      "2 Examines effects that have been the subject of prior theorizing (but not prior empirical study)",
+      "2.5 between 2 and 3",
+      "3 Introduces a new mediator or moderator of an existing relationship or process",
+      "3.5 between 3 and 4",
+      "4 Examines a previously unexplored relationship or process",
+      "4.5 between 4 and 5",
+      "5 Introduces a new construct (or significantly reconceptualizes an existing one)"
+    ],
+    "instructions": "Rate THEORY EXTENSION on the 1-5 ladder (Theory Extension = how far the paper extends the domain/range of a reference theory). Choose the single level that best matches the paper's claimed theoretical contribution."
+  },
+  "ta": {
+    "type": "score",
+    "criteria": [
+      "1 Is inductive or grounds predictions with logical speculation (no a priori hypotheses)",
+      "1.5 between 1 and 2",
+      "2 Grounds predictions with references to past findings",
+      "2.5 between 2 and 3",
+      "3 Grounds predictions with existing conceptual arguments",
+      "3.5 between 3 and 4",
+      "4 Grounds predictions with existing models, diagrams, or figures (prior work)",
+      "4.5 between 4 and 5",
+      "5 Grounds predictions with existing theory (rationale articulated)"
+    ],
+    "instructions": "Rate THEORY APPLICATION on the 1-5 ladder (Theory Application = how strongly the paper's predictions are grounded in the rationale of a reference theory). Judge the conceptual derivation, not whether hypotheses were supported."
+  }
+}

@@ -1,0 +1,4 @@
+# Paths are relative to this file. Absolute paths are also supported.
+rubric: ../backbones/Qwen3.5-27B
+prior: ../backbones/Qwen3.5-9B
+nli: ../backbones/DeBERTa-v3-base-mnli-fever-anli

@@ -1,0 +1,38 @@
+import pytest
+
+from is_core_ordinal.data.dataset import save_records
+from is_core_ordinal.evaluation.metrics import agreement
+from is_core_ordinal.evaluation.report import evaluate
+
+
+def test_agreement():
+    metrics = agreement([1, 2, 3], [1, 2.5, 5], samples=30)
+    assert metrics["confusion"][2][3] == 1
+    assert metrics["within"]["0.5"] == pytest.approx(2 / 3)
+    assert metrics["within"]["2.0"] == 1
+    assert agreement([1, 1], [1, 1], samples=5)["qwk"] is None
+    with pytest.raises(ValueError):
+        agreement([1.1], [2])
+
+
+def test_reports(tmp_path):
+    ref = tmp_path / "human.jsonl"
+    pred = tmp_path / "model.jsonl"
+    out = tmp_path / "report"
+    truth = [dict(key=str(i), ta=i, te=i) for i in [1, 3, 5]]
+    save_records(ref, truth)
+    save_records(
+        pred,
+        [
+            dict(key=r["key"], ta=dict(score=r["ta"]), te=dict(score=r["te"]), review=True)
+            for r in reversed(truth)
+        ],
+    )
+    result = evaluate(ref, pred, out, samples=20)
+    assert result["ta"]["n"] == 3
+    assert result["te"]["qwk"] == 1
+    assert (out / "confusion_matrix_ta.pdf").is_file()
+    assert (out / "confusion_matrix_te.png").is_file()
+    save_records(ref, truth[:2])
+    with pytest.raises(ValueError, match="keys"):
+        evaluate(ref, pred, out)

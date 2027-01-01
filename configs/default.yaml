@@ -1,0 +1,6 @@
+# Initial fold and fraction of the remaining pool reserved during development.
+pilot_fold: 2
+reserve_fraction: 0.25
+min_document_frequency: 12
+ta_alpha: 10.0
+te_alpha: 2.0
