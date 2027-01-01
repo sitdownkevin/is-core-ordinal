@@ -98,10 +98,6 @@ The repository contains the scoring implementation, model specifications, fictio
 
 The framework supports research on theoretical contributions in English-language articles. Estimates of novelty depend on the article's account of prior work. Researchers should examine agreement with human coders in their target population and document how they use review recommendations. [Model card](docs/model_card.md)
 
-## Citation
-
-sitdownkevin. *IS-CORE: Automated Assessment of Theoretical Contribution Using Large Language Model Representations and Ordinal Regression* (version 1.0.0) [Computer software]. GitHub. [Citation metadata](CITATION.cff)
-
 ## License
 
 The source code is available under the [MIT License](LICENSE). The released ordinal and review parameters are licensed under [CC BY 4.0](configs/CC-BY-4.0.txt). The upstream language models retain their respective licenses.
