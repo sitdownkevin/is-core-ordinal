@@ -6,20 +6,22 @@ from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from is_core_ordinal import __version__
-from is_core_ordinal.artifacts import FILES, checksum, load_bundle
+from is_core_ordinal.artifacts import FILES, checksum, load_bundle, save_bundle
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def export(weights, output):
-    load_bundle(weights)
+    model = load_bundle(weights)
     output.mkdir(parents=True, exist_ok=True)
     archive = output / f"is-core-ordinal-v{__version__}-weights.zip"
     with TemporaryDirectory(dir=output) as work:
         temp = Path(work) / archive.name
+        bundle = Path(work) / "weights"
+        save_bundle(bundle, model)
         with ZipFile(temp, "w", compression=ZIP_DEFLATED) as z:
             for name in (*FILES, "manifest.json"):
-                z.write(weights / name, name)
+                z.write(bundle / name, name)
             z.write(ROOT / "docs/model_card.md", "MODEL_CARD.md")
             z.write(ROOT / "configs/CC-BY-4.0.txt", "LICENSE")
         temp.replace(archive)

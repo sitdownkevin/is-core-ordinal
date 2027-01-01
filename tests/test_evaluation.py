@@ -24,7 +24,7 @@ def test_reports(tmp_path):
     save_records(
         pred,
         [
-            dict(key=r["key"], ta=dict(score=r["ta"]), te=dict(score=r["te"]), review=True)
+            dict(key=r["key"], ta=dict(score=r["ta"]), te=dict(score=r["te"]))
             for r in reversed(truth)
         ],
     )

@@ -12,7 +12,7 @@ def parser():
     commands = root.add_subparsers(dest="command", required=True)
     for name, description in [
         ("extract", "Cache contextual and linguistic features"),
-        ("train", "Estimate the ordinal and review models"),
+        ("train", "Fit the theory application and theory extension models"),
         ("predict", "Score unlabeled articles"),
         ("evaluate", "Measure agreement with reference ratings"),
     ]:

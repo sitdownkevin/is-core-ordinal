@@ -17,9 +17,7 @@ def main():
         papers(example / "sample_papers.jsonl"), features=example / "sample_features"
     )
     for row in results:
-        print(
-            f"{row['key']}  TA {row['ta']['score']:.1f}  TE {row['te']['score']:.1f}  Review {row['review']}"
-        )
+        print(f"{row['key']}  TA {row['ta']['score']:.1f}  TE {row['te']['score']:.1f}")
 
 
 if __name__ == "__main__":

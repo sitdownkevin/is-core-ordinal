@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 from zipfile import ZipFile
 
+from is_core_ordinal import __version__
 from is_core_ordinal.artifacts import FILES, checksum, load_bundle
 
 RELEASES = "https://github.com/sitdownkevin/is-core-ordinal/releases/download"
@@ -38,7 +39,7 @@ def download(version, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", default="v1.0.0")
+    parser.add_argument("--version", default=f"v{__version__}")
     parser.add_argument("--output", type=Path, default=Path("checkpoints"))
     args = parser.parse_args()
     download(args.version, args.output)

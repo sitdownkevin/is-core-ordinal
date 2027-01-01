@@ -1,6 +1,6 @@
 """Theory application and theory extension on an ordinal scale."""
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"
 __all__ = ["TheoryScorer"]
 
 

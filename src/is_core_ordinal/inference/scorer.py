@@ -8,16 +8,16 @@ from ..artifacts import load_bundle
 from ..data.dataset import document
 from ..features.extraction import extract, load_features
 from ..features.linguistic import clean
-from ..models import review, theory_application, theory_extension
+from ..models import theory_application, theory_extension
 from ..models.calibration import grade
 from ..models.ordinal import level, prediction
 
 
 class TheoryScorer:
-    """A pair of ordinal estimators and a recommendation for human review."""
+    """Estimate theory application and theory extension for each article."""
 
     def __init__(self, weights, config=None):
-        self.model, self.screen, self.threshold = load_bundle(weights)
+        self.model = load_bundle(weights)
         self.config = config
         manifest = Path(weights) / "training.local.json"
         self.trained = {}
@@ -61,7 +61,4 @@ class TheoryScorer:
             scores, probs = grade(level(values), head["calibration"])
             for result, score, distribution in zip(results, scores, probs, strict=True):
                 result[dim] = prediction(score, distribution)
-        priority = review.priority(self.screen, data, self.screen["counter"].transform(texts))
-        for result, value in zip(results, priority, strict=True):
-            result.update(priority=float(value), review=bool(value < self.threshold))
         return results

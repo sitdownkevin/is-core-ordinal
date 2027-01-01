@@ -4,7 +4,7 @@
 
 IS-CORE estimates two dimensions of theoretical contribution in information systems research articles. Each article receives a rating for theory application (TA) and theory extension (TE) on a scale from 1.0 to 5.0 in half-point increments.
 
-[Model weights](https://github.com/sitdownkevin/is-core-ordinal/releases/tag/v1.0.0) · [Methodology](docs/methodology.md) · [Model card](docs/model_card.md) · [Reproducibility](docs/reproducibility.md)
+[Model weights](https://github.com/sitdownkevin/is-core-ordinal/releases/tag/v2.0.0) · [Methodology](docs/methodology.md) · [Model card](docs/model_card.md) · [Reproducibility](docs/reproducibility.md)
 
 ## Theoretical background
 
@@ -16,9 +16,9 @@ The rating criteria adapt the theoretical contribution framework of Colquitt and
 
 ## Methodology
 
-![IS-CORE feature extraction, ordinal regression and review assessment](assets/architecture.png)
+![IS-CORE feature extraction and ordinal estimation of TA and TE](assets/architecture.png)
 
-Frozen language models extract representations of the article, rubric judgments and evidence concerning earlier research. Two ordinal kernel ridge models learn from human ratings. Each model estimates support for exceeding eight thresholds, then calibrates the sum of these estimates. A pilot estimator independently recommends articles for human review. [Mathematical formulation](docs/methodology.md) · [Vector figure](assets/architecture.pdf)
+Frozen language models extract representations of the article, rubric judgments and evidence concerning earlier research. Two ordinal kernel ridge models learn from human ratings. Each model estimates support for exceeding eight thresholds, then calibrates the sum of these estimates. [Mathematical formulation](docs/methodology.md) · [Vector figure](assets/architecture.pdf)
 
 ## Installation
 
@@ -34,10 +34,10 @@ python -m pip install -e .
 
 ## Pretrained models and quick start
 
-Download the ordinal models and review estimator. The download script verifies the release archive and each parameter file.
+Download the two ordinal models. The download script verifies the release archive and each parameter file.
 
 ```bash
-python scripts/download_weights.py --version v1.0.0
+python scripts/download_weights.py --version v2.0.0
 python examples/quickstart.py
 ```
 
@@ -64,7 +64,7 @@ is-core-ordinal extract --input data/unseen.jsonl --output features/unseen
 
 ## Training
 
-Use development articles with human ratings and a paper-level partition. Training estimates the ordinal models, calibration parameters and review rule. [Training protocol](docs/training.md)
+Use development articles with human ratings and a paper-level partition. Training fits the TA and TE models and calibrates their predictions. [Training protocol](docs/training.md)
 
 ```bash
 is-core-ordinal extract --input data/training.jsonl --output features/training
@@ -79,7 +79,7 @@ is-core-ordinal predict --input data/unseen.jsonl --features features/unseen \
     --weights checkpoints --output predictions.jsonl
 ```
 
-Select `--weights runs/weights` to use a locally fitted checkpoint. Each output contains continuous estimates, discrete ratings, estimated rating distributions and a review recommendation. [Python and command-line interfaces](docs/inference.md)
+Select `--weights runs/weights` to use a locally fitted checkpoint. Each output contains a continuous estimate, a discrete rating and a distribution over the nine levels for each dimension. [Python and command-line interfaces](docs/inference.md)
 
 ## Evaluation
 
@@ -96,8 +96,8 @@ The repository contains the scoring implementation, model specifications, fictio
 
 ## Intended use and limitations
 
-The framework supports research on theoretical contributions in English-language articles. Estimates of novelty depend on the article's account of prior work. Researchers should examine agreement with human coders in their target population and document how they use review recommendations. [Model card](docs/model_card.md)
+The framework supports research on theoretical contributions in English-language articles. Estimates of novelty depend on the article's account of prior work. Researchers should examine agreement with human coders in their target population. [Model card](docs/model_card.md)
 
 ## License
 
-The source code is available under the [MIT License](LICENSE). The released ordinal and review parameters are licensed under [CC BY 4.0](configs/CC-BY-4.0.txt). The upstream language models retain their respective licenses.
+The source code is available under the [MIT License](LICENSE). The released model parameters are licensed under [CC BY 4.0](configs/CC-BY-4.0.txt). The upstream language models retain their respective licenses.

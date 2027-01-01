@@ -19,9 +19,14 @@ def test_training_membership(fitted):
     selected = local["documents"]
     assert len(selected) == 37
     assert all(f"Study{i}" in selected for i in range(2, 45, 3))
-    model, screen, threshold = load_bundle(path)
-    assert np.isfinite(threshold)
+    model = load_bundle(path)
+    assert set(model) == {"te", "ta", "counter"}
+    assert {p.name for p in path.glob("*.npz")} == {"scorer.npz"}
+    assert set(json.loads((path / "vocabulary.json").read_text())) == {"scorer"}
+    assert set(json.loads((path / "config.json").read_text())) == {"feature_version"}
     assert "trained" not in model
-    assert "trained" not in screen
+
+
+def test_candidate_labels_rejected():
     with pytest.raises(ValueError, match="unlabeled"):
-        select(screen, [{"ta": 1}], {}, 0.25)
+        select([], {}, [{"ta": 1}], {}, min_df=1, reserve_fraction=0.25)

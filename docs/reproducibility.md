@@ -7,7 +7,7 @@ From a clean checkout, install the package and run the tests.
 ```bash
 python -m pip install -e ".[test]"
 python -m pytest -q
-python scripts/download_weights.py --version v1.0.0
+python scripts/download_weights.py --version v2.0.0
 python examples/quickstart.py
 ```
 

@@ -1,6 +1,6 @@
 # Evaluation protocol
 
-Pair the human reference ratings with the discrete model ratings by article identifier. Use rating points in both files. Each identifier must occur exactly once on each side. If supplied, the reference text digest must match the prediction. The evaluation includes all supplied articles, including those flagged for review.
+Pair the human reference ratings with the discrete model ratings by article identifier. Use rating points in both files. Each identifier must occur exactly once on each side. If supplied, the reference text digest must match the prediction. The evaluation includes all supplied articles.
 
 ```bash
 is-core-ordinal evaluate --predictions predictions.jsonl \

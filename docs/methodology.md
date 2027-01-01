@@ -16,6 +16,12 @@ For TE, a four-bit language model encodes the paper's account of prior work. A n
 
 The lexical features encode word presence. TA retains terms appearing in at least 11% of the training documents. TE uses a 55% cutoff and weights each retained term by the square root of its prevalence. The pilot and the final models estimate their vocabularies separately.
 
+## Training sample selection
+
+The pilot fold provides labels for estimating provisional boundary regressions. For each candidate article and dimension, the selection criterion subtracts five times the mean of $p_j(1-p_j)$ from the squared standardized deviation of the summed estimates from the pilot mean. Here $p_j$ is the clipped estimate for boundary $j$. The ranking weights TE by 1 and TA by 0.5.
+
+Training reserves the highest-ranked fraction of candidates and combines the remaining articles with the pilot fold. The final TA and TE models are fitted on this combined sample. The pilot regressions serve only to select training articles.
+
 ## Ordinal estimation
 
 For rating boundary $j \in \{0,\ldots,7\}$ the binary target is $z_{ij}=\mathbf{1}(y_i>j)$. Each feature block contributes a centered linear kernel scaled by its mean diagonal. The composite kernel is a weighted sum of these matrices. Each boundary regression minimizes the following objective with a free intercept.
@@ -34,9 +40,3 @@ The estimated level is the sum of the eight fitted values clipped individually t
 An affine transformation aligns the mean and standard deviation of the leave-one-out predictions with those of the human labels. The calibrated level is clipped to the label range. The discrete score uses nearest-integer rounding of the level, with ties to even, followed by conversion to rating points.
 
 The model adds empirical residual quantiles to the calibrated level and interpolates the resulting values between neighboring categories. Their average yields the reported nine-category distribution. The discrete score derives from the calibrated level.
-
-## Review recommendation
-
-For each dimension, the pilot computes the squared standardized deviation of the summed boundary estimates from the training mean. It subtracts five times the mean of $p_j(1-p_j)$ across the clipped boundary estimates. The overall priority combines TE with weight 1 and TA with weight 0.5.
-
-A priority below the fitted cutoff triggers a review recommendation. Both ratings accompany every recommendation. The priority depends on the predicted location on the scale as well as uncertainty, so it can change the composition of a group selected for review.

@@ -46,7 +46,7 @@ Supply `features="features/unseen"` to `predict` or `predict_batch` to reuse a c
 | `ta.score`, `te.score` | Discrete half-point ratings |
 | `ta.continuous`, `te.continuous` | Calibrated continuous estimates |
 | `ta.probs`, `te.probs` | Nine residual-based probabilities in ascending category order |
-| `priority` | Review criterion computed by the pilot |
-| `review` | Boolean recommendation for human review |
+
+Version 2 accepts both the original and current checkpoints. Each record contains only the four top-level fields `key`, `sha256`, `ta` and `te`.
 
 The distributed parameters are independent of local article identifiers. Researchers using them for evaluation must establish sample independence from training through their own provenance records.
