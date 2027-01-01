@@ -15,7 +15,7 @@ python -m pip install -e .
 python scripts/evaluate.py
 ```
 
-The first run downloads and verifies the [evaluation archive](https://github.com/sitdownkevin/is-core-ordinal/releases/download/evaluation-v1/is-core-ordinal-evaluation-v1.zip). The script runs the fitted ordinal models on CPU and reports quadratic weighted kappa (QWK) for TA and TE. [Evaluation protocol and offline instructions](docs/reproducibility.md)
+The first run downloads and verifies the [evaluation archive](https://github.com/sitdownkevin/is-core-ordinal/releases/download/evaluation-v1/is-core-ordinal-evaluation-v1.zip). The script runs the fitted ordinal models on CPU and reports quadratic weighted kappa (QWK) for TA and TE. It also reports consistency, the percentage of ratings with absolute error at or below each of six thresholds from 0.5 to 3.0 points. [Evaluation protocol and offline instructions](docs/reproducibility.md)
 
 ## Theoretical background
 

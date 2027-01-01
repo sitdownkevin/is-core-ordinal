@@ -15,8 +15,8 @@ from ..features.linguistic import clean
 from ..inference.scorer import TheoryScorer
 from ..training.pilot import pilot_estimates, reserve
 from ..training.trainer import train
-from .metrics import agreement, levels
 from .archive import group_reference, reproduce
+from .metrics import agreement, levels
 
 
 def export_fold(folder, rows, data, fold, settings, weights, scorer):
@@ -62,15 +62,18 @@ def export_archive(folder, output, fraction, groups, expected):
             for item in sorted(folder.rglob("*")):
                 if item.is_file():
                     archive.write(item, item.relative_to(folder))
-        evaluated, total, scores = reproduce(path)
+        evaluated, total, scores = reproduce(path, include_consistency=True)
         if (evaluated, total) != expected[:2]:
             raise ValueError("Export changed the evaluation population")
         for dim in DIMS:
-            np.testing.assert_allclose(scores[dim], expected[2][dim], atol=1e-12, rtol=0)
+            original = expected[2][dim]
+            np.testing.assert_allclose(scores[dim]["qwk"], original["qwk"], atol=1e-12, rtol=0)
+            if scores[dim]["within"] != original["within"]:
+                raise ValueError(f"Export changed the {dim.upper()} consistency rates")
         path.replace(output)
 
 
-def refit(source, features, config, export=None):
+def refit(source, features, config, export=None, *, include_consistency=False):
     rows = papers(source, training=True)
     folds = {row.get("inner") for row in rows}
     if None in folds or len(folds) != 3:
@@ -99,11 +102,14 @@ def refit(source, features, config, export=None):
         for dim in DIMS:
             human = [1 + row[dim] / 2 for row, _ in pairs]
             predicted = [prediction[dim]["score"] for _, prediction in pairs]
-            scores[dim] = agreement(human, predicted)["qwk"]
+            metrics = agreement(human, predicted)
+            scores[dim] = dict(qwk=metrics["qwk"], within=metrics["within"])
             if export:
                 groups[dim] = group_reference(levels(human), levels(predicted))
 
-        result = (len(pairs), len(rows), scores)
         if export:
-            export_archive(public, Path(export), settings["reserve_fraction"], groups, result)
-        return result
+            expected = (len(pairs), len(rows), scores)
+            export_archive(public, Path(export), settings["reserve_fraction"], groups, expected)
+        if not include_consistency:
+            scores = {dim: metrics["qwk"] for dim, metrics in scores.items()}
+        return len(pairs), len(rows), scores

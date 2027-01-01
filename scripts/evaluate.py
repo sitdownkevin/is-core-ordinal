@@ -10,6 +10,7 @@ from threadpoolctl import threadpool_limits
 
 from is_core_ordinal.artifacts import checksum
 from is_core_ordinal.evaluation.archive import reproduce
+from is_core_ordinal.evaluation.metrics import DEFAULT_TOLERANCES
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = "is-core-ordinal-evaluation-v1.zip"
@@ -36,10 +37,19 @@ def release_data():
 
 
 def report(scores):
-    values = {d: "undefined" if k is None else f"{k:.4f}" for d, k in scores.items()}
-    return f"""| TA QWK | TE QWK |
-| ---: | ---: |
-| {values["ta"]} | {values["te"]} |"""
+    ta, te = scores["ta"], scores["te"]
+    kappas = ["undefined" if k is None else f"{k:.4f}" for k in (ta["qwk"], te["qwk"])]
+    lines = [
+        "| Metric | TA | TE |",
+        "| --- | ---: | ---: |",
+        f"| QWK | {kappas[0]} | {kappas[1]} |",
+    ]
+    for tolerance in DEFAULT_TOLERANCES:
+        key = str(tolerance)
+        lines.append(
+            f"| Consistency (Err ≤ {key}) | {ta['within'][key]:.2%} | {te['within'][key]:.2%} |"
+        )
+    return "\n".join(lines)
 
 
 def main():
@@ -59,11 +69,13 @@ def main():
             from is_core_ordinal.evaluation.refit import refit
 
             config = args.config or ROOT / "configs/default.yaml"
-            _, _, scores = refit(args.input, args.features, config, args.export)
+            _, _, scores = refit(
+                args.input, args.features, config, args.export, include_consistency=True
+            )
         else:
             if args.features or args.config or args.export:
                 parser.error("--features, --config and --export require --input")
-            _, _, scores = reproduce(args.archive or release_data())
+            _, _, scores = reproduce(args.archive or release_data(), include_consistency=True)
     print(report(scores))
 
 

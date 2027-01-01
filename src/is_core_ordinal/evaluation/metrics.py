@@ -17,6 +17,12 @@ def levels(ratings):
     return indices.astype(int)
 
 
+def consistency(errors, tolerances=DEFAULT_TOLERANCES, *, counts=None):
+    """Compute inclusive agreement rates from point errors or their frequencies."""
+    absolute = np.abs(errors)
+    return {str(float(t)): float(np.average(absolute <= t, weights=counts)) for t in tolerances}
+
+
 def agreement(reference, predicted, *, tolerances=DEFAULT_TOLERANCES, samples=5000, seed=0):
     truth, estimates = levels(reference), levels(predicted)
     if truth.shape != estimates.shape:
@@ -36,7 +42,7 @@ def agreement(reference, predicted, *, tolerances=DEFAULT_TOLERANCES, samples=50
         **scores,
         ci95=interval(truth, estimates, samples=samples, seed=seed),
         exact=float(np.mean(errors == 0)),
-        within={str(float(t)): float(np.mean(abs(errors) <= t)) for t in tolerances},
+        within=consistency(errors, tolerances),
         mae=float(abs(errors).mean()),
         bias=float(errors.mean()),
         confusion=confusion_matrix(truth, estimates, labels=range(9)).tolist(),

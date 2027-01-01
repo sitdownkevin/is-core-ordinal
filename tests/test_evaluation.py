@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 
 from is_core_ordinal.data.dataset import save_records
+from is_core_ordinal.evaluation.archive import group_reference, grouped_agreement, grouped_kappa
 from is_core_ordinal.evaluation.metrics import agreement
-from is_core_ordinal.evaluation.archive import group_reference, grouped_kappa
 from is_core_ordinal.evaluation.report import evaluate
 
 
@@ -31,6 +31,22 @@ def test_grouped_agreement_uses_recomputed_model_ratings():
         grouped_kappa(predictions, groups)
     with pytest.raises(ValueError, match="disclose"):
         group_reference(truth, truth)
+
+
+def test_grouped_consistency_counts_repeated_ratings_and_includes_boundaries():
+    truth = np.array([1, 1, 2, 3, 4, 5, 6, 7])
+    predictions = np.zeros_like(truth)
+    metrics = grouped_agreement(predictions, group_reference(truth, predictions))
+    assert metrics["within"] == {
+        "0.5": 2 / 8,
+        "1.0": 3 / 8,
+        "1.5": 4 / 8,
+        "2.0": 5 / 8,
+        "2.5": 6 / 8,
+        "3.0": 7 / 8,
+    }
+    individual = agreement(1 + truth / 2, 1 + predictions / 2, samples=5)
+    assert metrics["within"] == individual["within"]
 
 
 def test_reports(tmp_path):

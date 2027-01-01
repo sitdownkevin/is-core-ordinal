@@ -2,7 +2,7 @@
 
 ## Evaluate agreement with human ratings
 
-Use the [evaluation release](https://github.com/sitdownkevin/is-core-ordinal/tree/evaluation-v1) and run the following commands from the repository root.
+Use the [evaluation code](https://github.com/sitdownkevin/is-core-ordinal/tree/evaluation-v1.1) and run the following commands from the repository root.
 
 ```bash
 python -m pip install -e .
@@ -22,7 +22,7 @@ In each round, the pilot models use two development folds to rank articles in th
 - Each `fold*/inputs.npz` contains the reserved articles' feature arrays, lexical presence indicators and shuffled candidate positions. Each `fold*/weights/` contains a portable TA and TE checkpoint. The script evaluates these inputs using the same ordinal estimators and calibration as text inference.
 - `reference.json` contains groups of anonymous row positions and nine human rating frequencies per group. During export, rows sharing the same discrete prediction are grouped separately for TA and TE. During evaluation, the model supplies the predicted grade for each group. The script checks that all members receive the same grade, then adds the human frequencies to the corresponding column of the joint count matrix. It evaluates QWK with those counts as sample weights.
 
-Grouping preserves the joint counts for the released experiment. A model that splits a reference group requires individual human labels. The export procedure compares the grouped estimates with the original article-level estimates.
+For each tolerance (0.5, 1.0, 1.5, 2.0, 2.5 and 3.0 points), the script sums the joint counts where the absolute difference between the human and model ratings is at most the tolerance. It divides by the total count and displays the result as a percentage. A model that splits a reference group requires individual human labels.
 
 ## Refit from authorized article data
 
@@ -32,7 +32,7 @@ Prepare labeled articles and the original three-fold assignment according to the
 python scripts/evaluate.py --input data/training.jsonl --features features/training
 ```
 
-Append `--export runs/evaluation.zip` to create a local numerical archive. Export reshuffles candidate positions within each fold, verifies membership and checks that grouped and individual QWK agree to numerical precision. Use `--archive runs/evaluation.zip` to run a locally generated archive.
+Append `--export runs/evaluation.zip` to create a local numerical archive. Export reshuffles candidate positions within each fold, verifies membership and compares both QWK and the six consistency rates with the article-level results. Use `--archive runs/evaluation.zip` to run a locally generated archive.
 
 ## Reproduce the software demonstration
 

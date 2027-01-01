@@ -14,7 +14,7 @@ from ..artifacts import FILES
 from ..data.dataset import DIMS
 from ..inference.scorer import TheoryScorer
 from ..training.pilot import reserve
-from .metrics import levels
+from .metrics import consistency, levels
 
 
 def group_reference(truth, predictions):
@@ -29,7 +29,7 @@ def group_reference(truth, predictions):
     return sorted(groups, key=lambda group: group["members"][0])
 
 
-def grouped_kappa(predictions, groups):
+def grouped_agreement(predictions, groups):
     """Recover joint counts when each reference group has a single predicted grade."""
     members = [index for group in groups for index in group["members"]]
     if sorted(members) != list(range(len(predictions))):
@@ -49,13 +49,20 @@ def grouped_kappa(predictions, groups):
         joint[:, grades[0]] += counts
 
     human, model = np.nonzero(joint)
-    if np.unique([human, model]).size == 1:
-        return None
-    return float(
-        cohen_kappa_score(
-            human, model, labels=range(9), weights="quadratic", sample_weight=joint[human, model]
+    frequencies = joint[human, model]
+    qwk = None
+    if np.unique([human, model]).size > 1:
+        qwk = float(
+            cohen_kappa_score(
+                human, model, labels=range(9), weights="quadratic", sample_weight=frequencies
+            )
         )
-    )
+    within = consistency((model - human) / 2, counts=frequencies)
+    return dict(qwk=qwk, within=within)
+
+
+def grouped_kappa(predictions, groups):
+    return grouped_agreement(predictions, groups)["qwk"]
 
 
 def score_fold(archive, fold, fraction):
@@ -77,7 +84,7 @@ def score_fold(archive, fold, fraction):
         return pool_size, scorer.score_features(data, counts)
 
 
-def reproduce(path):
+def reproduce(path, *, include_consistency=False):
     """Rank all candidates, score the reserved articles, then evaluate pooled agreement."""
     total = 0
     predictions = []
@@ -91,5 +98,6 @@ def reproduce(path):
     scores = {}
     for dim in DIMS:
         predicted = levels([row[dim]["score"] for row in predictions])
-        scores[dim] = grouped_kappa(predicted, reference[dim])
+        metrics = grouped_agreement(predicted, reference[dim])
+        scores[dim] = metrics if include_consistency else metrics["qwk"]
     return len(predictions), total, scores
